@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>田野搭子 — Field Buddy</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E11D48">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="田野搭子">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/lucide-static@0.344.0/font/lucide.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #E11D48;
+    --primary-light: #FB7185;
+    --primary-bg: #FFF1F2;
+    --cta: #F97316;
+    --bg: #FAFAF9;
+    --card: #FFFFFF;
+    --text: #881337;
+    --text-dark: #1C1917;
+    --text-body: #44403C;
+    --text-muted: #78716C;
+    --border: #E7E5E4;
+    --blue: #0EA5E9;
+    --blue-bg: #F0F9FF;
+    --green: #10B981;
+    --green-bg: #ECFDF5;
+    --orange: #F59E0B;
+    --orange-bg: #FFFBEB;
+    --purple: #8B5CF6;
+    --purple-bg: #F5F3FF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito Sans', -apple-system, 'PingFang SC', sans-serif;
+    background: var(--bg);
+    color: var(--text-body);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--primary);
+    color: white;
+    padding: 18px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header h1 .sub {
+    font-weight: 400;
+    opacity: 0.85;
+    font-size: 16px;
+  }
+  .project-badge {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.15);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .project-badge .dot {
+    width: 7px; height: 7px;
+    background: #4ADE80;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ===== TAB NAV ===== */
+  .tab-nav {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 76px;
+    z-index: 99;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 64px;
+    padding: 10px 4px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active { color: var(--primary); }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16%; width: 68%; height: 2.5px;
+    background: var(--primary);
+    border-radius: 2px 2px 0 0;
+  }
+  .tab-icon { display: block; font-size: 18px; margin-bottom: 1px; }
+
+  /* ===== CONTENT ===== */
+  .content {
+    padding: 14px 16px 100px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-header h3 { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .card-header p { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ===== RECORD TAB ===== */
+  .record-area {
+    background: var(--primary-bg);
+    border-radius: var(--radius-sm);
+    padding: 28px;
+    text-align: center;
+  }
+  .record-btn {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: none;
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+  }
+  .record-btn:hover { transform: scale(1.06); }
+  .record-btn.recording { background: #9F1239; animation: rec-pulse 1.5s infinite; }
+  @keyframes rec-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(225,29,72,0.3); }
+    50% { box-shadow: 0 0 0 16px rgba(225,29,72,0); }
+  }
+  .record-status { margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+  .record-timer { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 4px; display: none; font-variant-numeric: tabular-nums; }
+
+  /* Note Input */
+  .note-input {
+    width: 100%;
+    min-height: 72px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+    color: var(--text-dark);
+  }
+  .note-input:focus { border-color: var(--primary); }
+  .note-input::placeholder { color: #A8A29E; }
+  .note-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .tag-btn {
+    padding: 5px 12px;
+    border-radius: 18px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    color: var(--text-body);
+  }
+  .tag-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tag-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .submit-note {
+    padding: 10px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+    transition: opacity 0.15s;
+    font-family: inherit;
+  }
+  .submit-note:hover { opacity: 0.9; }
+
+  /* Suggest Questions */
+  .suggest-q {
+    background: var(--purple-bg);
+    border: 1.5px solid #DDD6FE;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .suggest-q:hover { border-color: var(--purple); background: #EDE9FE; }
+  .q-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--purple);
+  }
+  .q-text { font-size: 13px; font-weight: 600; color: var(--text-dark); line-height: 1.4; }
+  .q-reason { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ===== TIMELINE TAB ===== */
+  .stats-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .stat-item {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .stat-number { font-size: 26px; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+
+  .timeline { padding-left: 18px; border-left: 2px solid var(--border); }
+  .timeline-item { position: relative; padding: 0 0 20px 18px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px; top: 4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: white;
+  }
+  .timeline-item.behavior::before { border-color: var(--blue); background: var(--blue); }
+  .timeline-item.emotion::before { border-color: var(--orange); background: var(--orange); }
+  .timeline-item.quote::before { border-color: var(--green); background: var(--green); }
+  .timeline-item.insight::before { border-color: var(--purple); background: var(--purple); }
+
+  .timeline-time { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+  .timeline-content { font-size: 13px; line-height: 1.6; color: var(--text-body); }
+  .timeline-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    letter-spacing: 0.3px;
+  }
+  .timeline-tag.behavior { background: var(--blue-bg); color: var(--blue); }
+  .timeline-tag.emotion { background: var(--orange-bg); color: var(--orange); }
+  .timeline-tag.quote { background: var(--green-bg); color: var(--green); }
+  .timeline-tag.insight { background: var(--purple-bg); color: var(--purple); }
+
+  /* User selector for timeline */
+  .user-selector {
+    display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .user-tab {
+    padding: 7px 14px; border-radius: 18px; border: 1.5px solid var(--border);
+    background: white; font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s; font-family: inherit; color: var(--text-body);
+  }
+  .user-tab:hover { border-color: var(--primary); }
+  .user-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* ===== INSIGHTS TAB ===== */
+  .insight-card {
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    background: var(--blue-bg);
+  }
+  .insight-card.highlight { border-left-color: var(--primary); background: var(--primary-bg); }
+  .insight-card h4 { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 6px; }
+  .insight-card p { font-size: 12px; color: var(--text-body); line-height: 1.6; }
+  .evidence {
+    margin-top: 8px; padding: 8px 10px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* Pattern List */
+  .pattern-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .pattern-item:last-child { border-bottom: none; }
+  .pattern-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+  .pattern-text { font-size: 13px; color: var(--text-body); }
+  .pattern-text strong { color: var(--text-dark); }
+  .pattern-count { font-size: 11px; color: var(--text-muted); margin-left: 4px; font-weight: 600; }
+
+  /* Compare Grid */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .compare-item {
+    background: white; border-radius: var(--radius-sm); padding: 12px;
+    border: 1.5px solid var(--border); cursor: pointer; transition: all 0.15s;
+  }
+  .compare-item:hover { border-color: var(--primary); }
+  .compare-item.selected { border-color: var(--primary); background: var(--primary-bg); }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--primary);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; margin-bottom: 6px;
+  }
+  .compare-item .user-name { font-weight: 700; font-size: 13px; color: var(--text-dark); }
+  .compare-item .user-meta { font-size: 11px; color: var(--text-muted); }
+
+  /* ===== JOURNEY TAB ===== */
+  .journey-container { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+  .journey-map { display: flex; gap: 0; min-width: max-content; }
+  .journey-stage { min-width: 210px; max-width: 230px; flex-shrink: 0; border-right: 1px solid var(--border); padding: 0 12px; }
+  .journey-stage:last-child { border-right: none; }
+  .journey-stage-header {
+    background: var(--primary); color: white; padding: 7px 12px; border-radius: 8px;
+    text-align: center; font-size: 12px; font-weight: 700; margin-bottom: 10px; white-space: nowrap;
+  }
+  .journey-row { margin-bottom: 10px; }
+  .journey-row-label {
+    font-size: 10px; font-weight: 800; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .journey-row-content {
+    font-size: 11px; line-height: 1.5; color: var(--text-body);
+    background: #F5F5F4; border-radius: 7px; padding: 7px 9px; min-height: 36px;
+  }
+  .journey-row-content.touchpoint { background: var(--blue-bg); }
+  .journey-row-content.pain { background: var(--primary-bg); border-left: 3px solid var(--primary); }
+  .journey-row-content.opportunity { background: var(--green-bg); border-left: 3px solid var(--green); }
+  .mood-bar { display: flex; align-items: center; justify-content: center; padding: 4px 0; font-size: 22px; min-height: 44px; }
+  .mood-text { font-size: 10px; color: var(--text-muted); margin-top: 3px; text-align: center; line-height: 1.4; }
+  .mood-level { width: 100%; height: 5px; border-radius: 3px; margin-top: 3px; }
+  .mood-level.high { background: linear-gradient(90deg, #10B981, #6EE7B7); }
+  .mood-level.mid { background: linear-gradient(90deg, #F59E0B, #FDE68A); }
+  .mood-level.low { background: linear-gradient(90deg, #F87171, #EF4444); }
+  .scroll-hint { text-align: center; font-size: 11px; color: var(--text-muted); padding: 6px 0 4px; font-weight: 600; }
+
+  .journey-user-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+  .journey-user-tab {
+    padding: 7px 14px; border-radius: 18px; border: 1.5px solid var(--border);
+    background: white; font-size: 12px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s; font-family: inherit; color: var(--text-body);
+  }
+  .journey-user-tab:hover { border-color: var(--primary); }
+  .journey-user-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .journey-gen-btn {
+    width: 100%; padding: 12px; background: var(--primary); color: white; border: none;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: opacity 0.15s;
+  }
+  .journey-gen-btn:hover { opacity: 0.9; }
+
+  /* ===== REPORT TAB ===== */
+  .generate-btn {
+    width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
+    border-radius: var(--radius-sm); font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: opacity 0.15s;
+  }
+  .generate-btn:hover { opacity: 0.9; }
+
+  .report-section { margin-bottom: 18px; }
+  .report-section h4 {
+    font-size: 14px; font-weight: 700; color: var(--text-dark);
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .report-section ul { padding-left: 18px; }
+  .report-section li { font-size: 13px; margin-bottom: 6px; color: var(--text-body); line-height: 1.6; }
+  .report-section li strong { color: var(--text-dark); }
+
+  /* ===== LOADING ===== */
+  .loading-dots { display: inline-flex; gap: 3px; }
+  .loading-dots span {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--primary);
+    animation: dot-b 1.4s infinite both;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-b { 0%,80%,100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+  .ai-thinking {
+    background: var(--purple-bg); border-radius: var(--radius-sm); padding: 14px;
+    margin-bottom: 14px; display: none; border: 1px solid #DDD6FE;
+  }
+  .ai-thinking.show { display: block; }
+  .ai-thinking .label { font-size: 12px; color: var(--purple); font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .ai-thinking .thinking-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🎒 田野搭子 <span class="sub">Field Buddy</span></h1>
+  <div class="project-badge">
+    <span class="dot"></span>
+    DR攻略模式 · Citywalk 田野调查
+  </div>
+</div>
+
+<!-- Tab Nav -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('record')"><span class="tab-icon">🎙️</span>记录</button>
+  <button class="tab-btn" onclick="switchTab('timeline')"><span class="tab-icon">📋</span>时间线</button>
+  <button class="tab-btn" onclick="switchTab('insights')"><span class="tab-icon">💡</span>洞察</button>
+  <button class="tab-btn" onclick="switchTab('journey')"><span class="tab-icon">🗺️</span>旅程图</button>
+  <button class="tab-btn" onclick="switchTab('report')"><span class="tab-icon">📊</span>报告</button>
+</div>
+
+<div class="content">
+
+  <!-- ========== RECORD TAB ========== -->
+  <div id="tab-record" class="tab-panel active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--primary-bg); color:var(--primary);">🎙️</div>
+        <div><h3>语音记录</h3><p>点击录制，自动转写并结构化</p></div>
+      </div>
+      <div class="record-area">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecord()">🎙️</button>
+        <div class="record-status" id="recordStatus">点击开始录音</div>
+        <div class="record-timer" id="recordTimer">00:00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--blue-bg); color:var(--blue);">✏️</div>
+        <div><h3>快速笔记</h3><p>记录观察、用户原话、你的感受</p></div>
+      </div>
+      <textarea class="note-input" id="noteInput" placeholder="用户刚才在地图页面停留了很久，反复缩放..."></textarea>
+      <div class="note-actions">
+        <button class="tag-btn" onclick="toggleTag(this,'behavior')">🔵 行为</button>
+        <button class="tag-btn" onclick="toggleTag(this,'emotion')">🟡 情绪</button>
+        <button class="tag-btn" onclick="toggleTag(this,'quote')">🟢 原话</button>
+        <button class="tag-btn" onclick="toggleTag(this,'insight')">🟣 洞察</button>
+      </div>
+      <button class="submit-note" onclick="submitNote()">记录 ✓</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--purple-bg); color:var(--purple);">🤖</div>
+        <div><h3>AI 追问建议</h3><p>基于当前观察，推荐追问方向</p></div>
+      </div>
+      <div class="suggest-q" onclick="useQuestion(this)">
+        <div class="q-icon">Q1</div>
+        <div><div class="q-text">你刚才反复看地图的时候，心里在想什么？</div><div class="q-reason">用户在地图页停留42秒，可能存在信息查找困难</div></div>
+      </div>
+      <div class="suggest-q" onclick="useQuestion(this)">
+        <div class="q-icon">Q2</div>
+        <div><div class="q-text">如果这时候有人帮你规划路线，你希望它怎么做？</div><div class="q-reason">探索用户对 AI 助手的期待场景</div></div>
+      </div>
+      <div class="suggest-q" onclick="useQuestion(this)">
+        <div class="q-icon">Q3</div>
+        <div><div class="q-text">你平时逛街会提前做攻略吗？一般用什么方式？</div><div class="q-reason">了解攻略行为基线，对比点点使用场景</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TIMELINE TAB ========== -->
+  <div id="tab-timeline" class="tab-panel">
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-number" id="noteCount">28</div><div class="stat-label">记录条数</div></div>
+      <div class="stat-item"><div class="stat-number">142<span style="font-size:13px">min</span></div><div class="stat-label">田野时长</div></div>
+      <div class="stat-item"><div class="stat-number">11</div><div class="stat-label">用户原话</div></div>
+    </div>
+
+    <div class="user-selector">
+      <button class="user-tab active" onclick="switchTimeline(this,'dengdeng')">灯灯</button>
+      <button class="user-tab" onclick="switchTimeline(this,'lex')">Lex</button>
+      <button class="user-tab" onclick="switchTimeline(this,'bainvshi')">白女士</button>
+    </div>
+
+    <!-- Dengdeng Timeline -->
+    <div id="tl-dengdeng" class="tl-data">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--blue-bg); color:var(--blue);">📋</div>
+          <div><h3>灯灯 · 西岸梦中心 Citywalk</h3><p>24岁 · 女 · 高校行政 · 朋友同行 · 3.8/5</p></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item behavior">
+            <div class="timeline-time">14:00</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">到达油罐艺术中心。场地比想象中大很多，可观赏性强。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">14:20</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">《踩下去！》展览比想象中小，稍微有点失望。发现可食用展品已过期，心情更 down。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">14:30</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">发现色彩提取展品，比较精细，心情回温。用小红书当搜索引擎查展览内容，用淘宝搜索展品品牌 logo。</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">14:35</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">看展时长严重不准——点点规划1.5h，实际40min就逛完。且未提供景点内游览路线建议，用户不知道从哪个方向开始。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">15:10</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">到达 Bloom Market，发现攻略说的"胡麻"实际是独立大店、需单独排队，不属于市集。点点推荐的餐厅全是大热门店，排队极长。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">15:15</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"点点每一次推荐的美食店铺都不一样，又没有改变的原因，搞不明白推荐的逻辑。"</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">15:30</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">到处找店时偶遇三出山，正好不用排队，喜欢排队不超半小时的店。心情回升。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">16:20</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">饭后逛西岸梦中心，发现很多漂亮可打卡的小店——但没有一家是点点推荐的。点点的推荐只聚焦美食，完全缺少购物/打卡场景。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">16:50</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">走徐汇滨江。点点说沿途有"工业遗迹小景观"，但一个都没看到。前半段景观平淡，后半段偶遇小狗、小朋友攀岩墙，自己也去尝试。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">17:10</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"我不希望点点对可能出现的'意外之喜'给太多提示，更想保留新鲜感自己去探索。"</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">17:15</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">反直觉：用户对攻略精细度要求高，但不希望剧透惊喜。产品应聚焦"确定性信息的准确"，而非"把所有东西都列出来"。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lex Timeline -->
+    <div id="tl-lex" class="tl-data" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--orange-bg); color:var(--orange);">📋</div>
+          <div><h3>Lex · 静安寺-南京西路 Citywalk</h3><p>P人 · 喜欢安静小巷散步 · 拼积木 · 满意度 2/5</p></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item insight">
+            <div class="timeline-time">出发前</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">Lex 做了3份攻略才勉强满意。第1份时间从1点开始（实际3-4点出发）；第2份时间仍错；第3份地图定位飞到天津。一天只能做3份是硬伤——额度用完无法继续修改。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">出发前</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"攻略做完之后貌似不能再跟他对话修改了，我觉得这是一个比较欠缺的地方。"</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">15:00</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">从静安寺出发前往河东旧居。起点和终点（喜茶lab/南京西路）是自己定的，河东旧居是之前在小红书看到的帖子。三个锚点给到点点，让它规划中间路线。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">15:20</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">全程未打开点点查看攻略。用苹果自带地图的"指南"功能看方向和周围店铺，认为点点地图只显示景点位置、缺少地铁线路和沿途店铺信息，没有打开的意义。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">15:25</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"苹果地图能看到我从A到B之间会经过什么商场、周围有什么小店、哪条街店多哪条街店少。点点地图看不出来这些。"</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">15:40</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">到达河东旧居。觉得被小红书帖子"欺骗"了——实际景点很小，没什么好逛的，远不如帖子呈现的那么好。很快离开继续走。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">15:45</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">开始下雨。觉得有点麻烦——打伞不方便，小巷子里跟行人/电动车挤在一起。没有很不满意，但确实影响体验。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">16:00</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">路过一段类似工地的区域：有人抽烟、很吵、电动车和行人挤在一起。这是整趟行程中最不满意的一段。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">16:15</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">路过几棵桃花和路边小花，觉得挺惊喜——偶遇的、本来没期望到的小景色。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">16:30</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">从张园出来后，在陕西南路一带发现了之前跟朋友去过的几家小店，产生了怀旧的惊喜感。用微信给朋友发消息确认见面时间。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">16:45</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">从淮海中路过来经过一个公园，人少、安静、空气好。这段路心情最舒适。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">17:00</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"点点可能更偏向游客。著名打卡点对我来说没有很感兴趣。作为普通外地游客可能还行，但对我这种经常来的人，攻略不太合我的意。"</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">访谈</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"我觉得点点最好的就是帮我快速检索小红书上很多帖子，减少我浏览时间。这跟ChatGPT对网页的检索功能比较类似。"</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">访谈</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">Lex是典型P人：不喜欢严格规划，享受随机和偶遇。点点当前的"打卡式"攻略风格与她的citywalk哲学根本性冲突。产品需要一个"漫步模式"——不是告诉你去哪，而是沿路告诉你附近有什么。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bainvshi Timeline -->
+    <div id="tl-bainvshi" class="tl-data" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--green-bg); color:var(--green);">📋</div>
+          <div><h3>白女士 · 武康路-徐家汇 盖章Walk</h3><p>38岁 · 女 · 企业职工 · 13岁女儿同行 · 4/5</p></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item behavior">
+            <div class="timeline-time">13:00</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">到达武康大楼。女儿选择此地作为起点的原因之一：想打卡 DQ × 玉桂狗联名。上楼拍照打卡。</div>
+          </div>
+          <div class="timeline-item emotion">
+            <div class="timeline-time">13:15</div>
+            <div class="timeline-tag emotion">情绪</div>
+            <div class="timeline-content">前一天买了玉桂狗联名玩偶，意外发现这里也有 DQ 打卡点，母女都很开心。</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">13:20</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">点点将用户提问时间（傍晚6点）当作出发时间，错误提醒"徐家汇书院可能关门"。时间判断逻辑有 bug。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">13:40</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">步行前往大影书局。路上经过交大，看到玉兰花和樱花，在几处地点驻留拍照——事后说这是整趟出行最惊喜的地方。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">14:00</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"点点说'5-10分钟极限盖章'，但我们实际盖了将近25分钟。"</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">14:30</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">前往徐家汇书院盖章。在书院内找盖章具体地点费时较长，需要参考小红书攻略才能找到。</div>
+          </div>
+          <div class="timeline-item behavior">
+            <div class="timeline-time">15:10</div>
+            <div class="timeline-tag behavior">行为</div>
+            <div class="timeline-content">前往美罗城附近盖章。点点没有将该时兴的盖章地点加入路线，找了很长时间。随后去泡泡玛特找萌粒，但小红书信息非最新，没找到。</div>
+          </div>
+          <div class="timeline-item quote">
+            <div class="timeline-time">15:30</div>
+            <div class="timeline-tag quote">原话</div>
+            <div class="timeline-content">"同行人选项'老人或小孩'太粗了。老人和小孩需求完全不同，几岁的小孩也应该区分。"</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">15:35</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">亲子出行中 13 岁女儿才是真正的"用户"和决策者。全程路线规划由小朋友主导（选目的地、做小红书攻略、导航），妈妈是同行陪伴角色。</div>
+          </div>
+          <div class="timeline-item insight">
+            <div class="timeline-time">15:40</div>
+            <div class="timeline-tag insight">洞察</div>
+            <div class="timeline-content">用户期望点击攻略中的店名可以追问详情（如招牌菜），类似豆包的交互。攻略是信息密度大的内容，需要个性化延展。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== INSIGHTS TAB ========== -->
+  <div id="tab-insights" class="tab-panel">
+    <div class="ai-thinking show" id="aiThinking">
+      <div class="label">🧠 AI 正在分析田野数据... <div class="loading-dots"><span></span><span></span><span></span></div></div>
+      <div class="thinking-text" id="thinkingText">正在交叉对比 3 位受访者的行为模式...</div>
+    </div>
+
+    <div class="insight-card highlight">
+      <h4>🔥 核心发现：信息准确性是信任的底线</h4>
+      <p>3/3 的受访者因为点点的信息错误产生了信任危机。一次信息错误就让用户对后续所有推荐打折扣。</p>
+      <div class="evidence">灯灯：胡麻信息错误+工业遗迹不存在 · 白女士：盖章时间5→25min · Lex：地图定位飞到天津+时间始终不对</div>
+    </div>
+
+    <div class="insight-card highlight">
+      <h4>🔥 新增发现：攻略不可修改是最大交互痛点</h4>
+      <p>Lex 做了3份攻略仍不满意，但无法在现有攻略上继续修改，只能重新生成（一天限3次）。用户强烈期望"生成初稿→对话式细化→共商确认"的交互模式。</p>
+      <div class="evidence">Lex："攻略做完后貌似不能再对话修改了，这是一个比较欠缺的地方" · "再去重新生成又要重复前面的信息，很累"</div>
+    </div>
+
+    <div class="insight-card">
+      <h4>💡 "意外之喜"是满意度的峰值来源</h4>
+      <p>三位用户旅程中最开心的时刻都来自计划外的偶遇，而非点点主动推荐的内容。</p>
+      <div class="evidence">灯灯：攀岩墙+小狗 · 白女士：交大玉兰花 · Lex：路边桃花+偶遇以前去过的小店</div>
+    </div>
+
+    <div class="insight-card">
+      <h4>💡 "游客攻略" vs "本地人漫步"的根本冲突</h4>
+      <p>点点的攻略偏向"著名打卡点集合"，但Citywalk用户（尤其P人）更想要"沿路发现"的体验。产品可能需要两种模式：打卡模式 vs 漫步模式。</p>
+      <div class="evidence">Lex："点点更偏向游客，著名打卡点对我来说没有很感兴趣" · "我走到哪算哪，比较随意"</div>
+    </div>
+
+    <div class="insight-card">
+      <h4>💡 小红书全程充当"搜索引擎补充"</h4>
+      <p>三位用户在行程中频繁切换到小红书/苹果地图搜索细节信息，说明点点的信息颗粒度不够。</p>
+      <div class="evidence">灯灯：小红书查展览 · 白女士：小红书找盖章地点 · Lex：苹果地图看沿途店铺和地铁线路</div>
+    </div>
+
+    <div class="insight-card">
+      <h4>💡 时间预估普遍不准，但问题不只是"算错了"</h4>
+      <p>看展、盖章、用餐的时间预估均严重偏差。Lex还遇到了更基础的问题——明确告诉AI 3-4点出发，攻略却从1点开始。</p>
+      <div class="evidence">灯灯：规划1.5h实际40min · 白女士：规划5-10min实际25min · Lex：明确说3-4点，攻略从1点开始</div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--purple-bg); color:var(--purple);">🔄</div>
+        <div><h3>受访者交叉对比</h3><p>选择受访者查看行为模式差异</p></div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-item selected"><div class="user-avatar">灯</div><div class="user-name">灯灯</div><div class="user-meta">西岸梦中心 · 朋友同行</div></div>
+        <div class="compare-item selected"><div class="user-avatar" style="background:var(--orange);">L</div><div class="user-name">Lex</div><div class="user-meta">静安寺-南京西路 · 独行</div></div>
+        <div class="compare-item"><div class="user-avatar" style="background:var(--green);">白</div><div class="user-name">白女士</div><div class="user-meta">武康路-徐家汇 · 女儿同行</div></div>
+      </div>
+      <div class="pattern-list" style="margin-top:10px;">
+        <div class="pattern-item">
+          <div class="pattern-icon" style="background:var(--primary-bg);">⏱️</div>
+          <div class="pattern-text"><strong>时间预估普遍不准</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">Lex甚至出发时间都被忽略（说3点，规划从1点开始）</span></div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon" style="background:var(--blue-bg);">📱</div>
+          <div class="pattern-text"><strong>行程中依赖其他 App 补充信息</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">小红书（灯灯/白女士）、苹果地图（Lex）全程搜索</span></div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon" style="background:var(--orange-bg);">✨</div>
+          <div class="pattern-text"><strong>"意外之喜"是满意度峰值</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">攀岩墙、玉兰花、路边桃花——计划外偶遇最开心</span></div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon" style="background:var(--primary-bg);">❌</div>
+          <div class="pattern-text"><strong>信息错误直接摧毁信任</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">胡麻归属错、地图飞天津、景点不存在——一次错即存疑</span></div>
+        </div>
+        <div class="pattern-item">
+          <div class="pattern-icon" style="background:var(--purple-bg);">🔄</div>
+          <div class="pattern-text"><strong>攻略不可修改是核心交互缺陷</strong><span class="pattern-count">2/3</span><br><span style="font-size:11px;color:var(--text-muted);">Lex+灯灯都期望"对话式共商"而非"一次性生成"</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== JOURNEY TAB ========== -->
+  <div id="tab-journey" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--blue-bg); color:var(--blue);">🗺️</div>
+        <div><h3>用户旅程图生成</h3><p>基于田野记录，自动生成旅程图初稿</p></div>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+        AI 将从田野记录中提取 <strong>阶段划分、行为、接触点、心情曲线、痛点、机会点</strong>，生成可编辑的用户旅程图。
+      </p>
+      <button class="journey-gen-btn" id="journeyGenBtn" onclick="generateJourney()">🗺️ 一键生成用户旅程图</button>
+    </div>
+
+    <div id="journeyResult" style="display:none;">
+      <div class="journey-user-tabs">
+        <button class="journey-user-tab active" onclick="switchJourneyUser(this,'dengdeng')">灯灯</button>
+        <button class="journey-user-tab" onclick="switchJourneyUser(this,'lex')">Lex</button>
+        <button class="journey-user-tab" onclick="switchJourneyUser(this,'bainvshi')">白女士</button>
+      </div>
+
+      <!-- Dengdeng -->
+      <div id="journey-dengdeng" class="journey-data">
+        <div class="card" style="padding:14px;">
+          <h3 style="font-size:14px; margin-bottom:3px; color:var(--text-dark);">灯灯 · 西岸梦中心 Citywalk</h3>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">24岁 · 朋友同行 · 满意度 3.8/5</p>
+          <div class="scroll-hint">← 左右滑动查看完整旅程 →</div>
+          <div class="journey-container"><div class="journey-map">
+            <div class="journey-stage">
+              <div class="journey-stage-header">📍 看展 · 油罐艺术中心</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">到达 → 游览《踩下去！》→ 发现展品过期 → 发现色彩提取展品回温</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">小红书（查展览）· 淘宝（搜品牌）· 相机</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😊→😕→😡→😊</div><div class="mood-level mid"></div><div class="mood-text">油罐大且可观赏，展览小且有过期展品，后发现惊喜回温</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 未提供景点内游览路线<br>② 时长严重不准（规划1.5h 实际40min）<br>③ 未提示展品体验期</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🍽️ 午饭 · 西岸梦中心</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">到 Bloom Market → 胡麻是独立店需排队 → 热门店全排长龙 → 偶遇三出山 → 用餐</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">高德（跳转路标）· 大众点评（店铺分类+等位）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>🥰→😕→😕→😊</div><div class="mood-level mid"></div><div class="mood-text">氛围好但信息有误、热门排队久；偶遇三出山是意外之喜</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 胡麻信息错误<br>② 推荐逻辑不透明<br>③ 只推大热门店<br>④ 未含排队时间（规划1h 实际2h）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💡 机会点</div><div class="journey-row-content opportunity">① 提供排队预估+线上取号<br>② 结合问一问推荐百分比<br>③ 替代大众点评做分类榜单</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🛍️ 逛街 · 西岸梦中心</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">饭后逛店铺 → 发现很多好看可打卡的店 → 全部不在点点推荐中</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😊</div><div class="mood-level high"></div><div class="mood-text">自己发现了好逛的店，开心</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">推荐只有美食类，完全缺少购物/打卡场景推荐</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🌊 江边Walk · 徐汇滨江</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">走徐汇滨江 → 前半段平淡 → 后半段偶遇小狗、攀岩墙 → 自己也尝试攀岩</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">高德（确认方向）· 相机 · 微信朋友圈</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😕→🥰</div><div class="mood-level mid"></div><div class="mood-text">前半段平淡；后半段偶遇惊喜大幅回升</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 说有"工业遗迹"但一个没看到<br>② 缺少沿途看点说明<br>③ 天气不好无备选方案</div></div>
+              <div class="journey-row"><div class="journey-row-label">💡 机会点</div><div class="journey-row-content opportunity">① 简单路线一句话精简<br>② 按天气推荐路线<br>③ 多 tab 覆盖生活设施</div></div>
+            </div>
+          </div></div>
+        </div>
+        <div class="insight-card highlight" style="margin-top:12px;">
+          <h4>🔑 灯灯旅程核心洞察</h4>
+          <p>用户喜欢"意外之喜"但不喜欢"信息错误"。产品需做到<strong>"可靠的基础信息 + 留有探索空间"</strong>——聚焦确定性信息的准确，而非把所有东西都列出来。</p>
+        </div>
+      </div>
+
+      <!-- Lex -->
+      <div id="journey-lex" class="journey-data" style="display:none;">
+        <div class="card" style="padding:14px;">
+          <h3 style="font-size:14px; margin-bottom:3px; color:var(--text-dark);">Lex · 静安寺-南京西路 Citywalk</h3>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">P人 · 喜欢安静漫步 · 独行 · 满意度 2/5</p>
+          <div class="scroll-hint">← 左右滑动查看完整旅程 →</div>
+          <div class="journey-container"><div class="journey-map">
+            <div class="journey-stage">
+              <div class="journey-stage-header">📝 出发前 · 攻略生成</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">共做3份攻略。自带3个锚点（起点/河东旧居/喜茶lab附近）。反复生成、无法在已有攻略上修改。</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">点点攻略模式（3次）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😐→😕</div><div class="mood-level low"></div><div class="mood-text">第1份时间错、第2份时间仍错、第3份地图飞天津——越做越失望</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 明确说3-4点出发，攻略从1点开始<br>② 地图一个景点定位到天津<br>③ 一天限3份，无法对话修改<br>④ 攻略前提问不够细</div></div>
+              <div class="journey-row"><div class="journey-row-label">💡 机会点</div><div class="journey-row-content opportunity">① 支持"生成初稿→对话细化→共商确认"<br>② 攻略前追问增至3-4个再出初稿<br>③ 支持手动编辑+AI微调双模式</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">📍 河东旧居</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">到达河东旧居 → 发现实际景点很小 → 觉得被小红书帖子"欺骗" → 很快离开</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">苹果地图（看方向+周围店铺+地铁线路）· 全程未打开点点</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😕</div><div class="mood-level low"></div><div class="mood-text">景点远不如帖子呈现的好，失望</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">点点未提供景点实际体量信息（多大、要逛多久），导致用户期望与现实落差大</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🚶 漫步 · 淮海中路方向</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">随意散步 → 经过工地（烟味+噪音+拥挤）→ 偶遇桃花和路边小花 → 张园出来后认出以前去过的小店 → 经过公园</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">苹果地图（方向）· 微信（联系朋友确认见面）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😡→😊→🥰→😊</div><div class="mood-level mid"></div><div class="mood-text">工地段最差；偶遇桃花和旧店铺惊喜；公园段最舒适</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 路线经过嘈杂工地，体验极差<br>② 点点未考虑路段环境品质<br>③ 攻略不含"沿途发现"信息</div></div>
+              <div class="journey-row"><div class="journey-row-label">💡 机会点</div><div class="journey-row-content opportunity">① 路线规划考虑路段环境（避开工地/施工）<br>② 推荐沿途值得看的小店/街景<br>③ 加入"漫步模式"：不定目的地，沿路推荐</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🏁 南京西路 · 终点</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">到达南京西路附近 → 点点终点定在太古汇（已去过，无意义）→ 想继续往淮海中路走但无法追加规划</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😐</div><div class="mood-level mid"></div><div class="mood-text">以太古汇作为终点没必要；想继续走但攻略额度用完</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">① 终点推荐太古汇对非游客没意义<br>② 用完额度后无法追加/延伸路线</div></div>
+            </div>
+          </div></div>
+        </div>
+        <div class="insight-card highlight" style="margin-top:12px;">
+          <h4>🔑 Lex 旅程核心洞察</h4>
+          <p>Lex 代表了一类"反规划型"Citywalk 用户——<strong>P人、享受随机、厌恶打卡</strong>。点点的"景点串联式"攻略与她的需求根本性冲突。她真正需要的不是"告诉我去哪"，而是"陪我走的时候告诉我附近有什么"。</p>
+        </div>
+        <div class="insight-card">
+          <h4>💡 Lex 的改进优先级（用户自述）</h4>
+          <p>① <strong>攻略可对话修改</strong>（排第一）<br>② <strong>攻略前多问几个问题</strong>，先出初稿再细化<br>③ <strong>地图增加沿途店铺、地铁线路</strong>等信息层</p>
+        </div>
+      </div>
+
+      <!-- Bainvshi -->
+      <div id="journey-bainvshi" class="journey-data" style="display:none;">
+        <div class="card" style="padding:14px;">
+          <h3 style="font-size:14px; margin-bottom:3px; color:var(--text-dark);">白女士 · 武康路-徐家汇 盖章Walk</h3>
+          <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">38岁 · 13岁女儿同行 · 满意度 4/5</p>
+          <div class="scroll-hint">← 左右滑动查看完整旅程 →</div>
+          <div class="journey-container"><div class="journey-map">
+            <div class="journey-stage">
+              <div class="journey-stage-header">📍 武康大楼打卡</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">到达 → 发现 DQ×玉桂狗联名 → 上楼打卡展览 → 拍照</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">手机相机</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😊→🥰</div><div class="mood-level high"></div><div class="mood-text">意外发现 DQ 打卡点，前一天刚买了联名玩偶</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">点点将提问时间（18:00）当作出发时间，错误提醒书院关门</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">📖 大影书局盖章</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">步行前往 → 路过交大看到玉兰花和樱花（最惊喜时刻）→ 盖章实际用时25min</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">高德 · 小红书（盖章方法）· 点点（确认时间）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>🥰</div><div class="mood-level high"></div><div class="mood-text">玉兰花是整趟出行最惊喜的时刻</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">盖章时间严重不准（点点说5-10min，实际25min）</div></div>
+              <div class="journey-row"><div class="journey-row-label">💡 机会点</div><div class="journey-row-content opportunity">在路线中推荐适合拍照的景点（如交大门口的花）</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">📚 徐家汇书院盖章</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">步行前往 → 在书院内找盖章地点费时较长 → 需参考小红书</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">高德 · 小红书（找盖章地点）· 相机</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>🥰→😐</div><div class="mood-level mid"></div><div class="mood-text">书院不错但找盖章位置费时</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">盖章地点难找，未提供内部导览图</div></div>
+            </div>
+            <div class="journey-stage">
+              <div class="journey-stage-header">🎪 美罗城盖章</div>
+              <div class="journey-row"><div class="journey-row-label">👤 行为</div><div class="journey-row-content">找美罗城外盖章点（找了很久）→ 去泡泡玛特找萌粒 → 未找到</div></div>
+              <div class="journey-row"><div class="journey-row-label">📱 接触点</div><div class="journey-row-content touchpoint">小红书（盖章+泡泡玛特）· 大众点评（楼层）· 店员</div></div>
+              <div class="journey-row"><div class="journey-row-label">💭 心情</div><div class="mood-bar"><div style="text-align:center;"><div>😐→😕</div><div class="mood-level low"></div><div class="mood-text">盖章点找很久；泡泡玛特信息过期没找到萌粒</div></div></div></div>
+              <div class="journey-row"><div class="journey-row-label">⚠️ 痛点</div><div class="journey-row-content pain">点点未将时兴盖章地点加入路线</div></div>
+            </div>
+          </div></div>
+        </div>
+        <div class="insight-card highlight" style="margin-top:12px;">
+          <h4>🔑 白女士旅程核心洞察</h4>
+          <p><strong>13岁女儿才是真正的"用户"和决策者。</strong>全程路线规划由小朋友主导——选目的地、做攻略、导航。点点需考虑"谁是真正的决策者"。小朋友更关注 IP 联名（三丽鸥、泡泡玛特萌粒）。</p>
+        </div>
+      </div>
+
+      <!-- Cross-user -->
+      <div class="card" style="margin-top:12px;">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--purple-bg); color:var(--purple);">🔄</div>
+          <div><h3>跨用户旅程模式</h3><p>AI 对比后识别的共性</p></div>
+        </div>
+        <div class="pattern-list">
+          <div class="pattern-item"><div class="pattern-icon" style="background:var(--primary-bg);">⏱️</div><div class="pattern-text"><strong>时间预估普遍不准</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">Lex出发时间都被忽略；灯灯看展1.5h→40min</span></div></div>
+          <div class="pattern-item"><div class="pattern-icon" style="background:var(--blue-bg);">📱</div><div class="pattern-text"><strong>行程中依赖其他App</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">小红书+苹果地图+大众点评全程补充信息</span></div></div>
+          <div class="pattern-item"><div class="pattern-icon" style="background:var(--orange-bg);">✨</div><div class="pattern-text"><strong>"意外之喜"=满意度峰值</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">攀岩墙、玉兰花、桃花——计划外偶遇最开心</span></div></div>
+          <div class="pattern-item"><div class="pattern-icon" style="background:var(--primary-bg);">❌</div><div class="pattern-text"><strong>信息错误摧毁信任</strong><span class="pattern-count">3/3</span><br><span style="font-size:11px;color:var(--text-muted);">胡麻错误、地图飞天津、景点不存在</span></div></div>
+          <div class="pattern-item"><div class="pattern-icon" style="background:var(--purple-bg);">🔄</div><div class="pattern-text"><strong>攻略不可修改是交互缺陷</strong><span class="pattern-count">2/3</span><br><span style="font-size:11px;color:var(--text-muted);">Lex+灯灯期望对话式共商</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== REPORT TAB ========== -->
+  <div id="tab-report" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:var(--primary-bg); color:var(--primary);">📊</div>
+        <div><h3>一键生成洞察报告</h3><p>基于所有田野数据，生成结构化报告</p></div>
+      </div>
+      <button class="generate-btn" onclick="generateReport()">✨ 生成田野调查报告</button>
+    </div>
+    <div id="reportContent" style="display:none;">
+      <div class="card">
+        <h3 style="font-size:16px; color:var(--text-dark); margin-bottom:3px;">DR攻略模式 · Citywalk 田野调查报告</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:18px;">2026.03 · 3位受访者 · 累计142分钟田野观察</p>
+        <div class="report-section">
+          <h4>📌 研究背景与方法</h4>
+          <ul>
+            <li>目标：了解用户在真实 Citywalk 场景下使用点点的体验断点与期待</li>
+            <li>方法：<strong>影子观察法 + 开放式访谈</strong>，研究员全程跟随</li>
+            <li>受访者：灯灯（西岸梦中心·朋友同行·3.8分）、Lex（静安寺-南京西路·独行·2分）、白女士（武康路-徐家汇·女儿同行·4分）</li>
+          </ul>
+        </div>
+        <div class="report-section">
+          <h4>🔥 四大核心发现</h4>
+          <ul>
+            <li><strong>信息准确性是信任底线</strong> — 胡麻归属错误、地图定位飞天津、工业遗迹不存在、时间预估严重偏差。3/3 用户遇到信息错误，一次错误就让后续信息全部存疑。</li>
+            <li><strong>攻略不可修改是最大交互缺陷</strong> — Lex做了3份仍不满意但无法修改（一天限3次）。用户强烈期望"生成初稿→对话细化→共商确认"的模式。</li>
+            <li><strong>"意外之喜"是满意度峰值</strong> — 攀岩墙、玉兰花、桃花、三出山——3/3 用户最开心时刻来自计划外偶遇。产品应做到"可靠基础+探索空间"。</li>
+            <li><strong>"游客攻略"与"本地人漫步"的冲突</strong> — Lex（2分）代表"反规划型"用户：讨厌打卡、享受随机。当前"景点串联"模式无法覆盖此类用户。</li>
+          </ul>
+        </div>
+        <div class="report-section">
+          <h4>💡 产品建议（优先级排序）</h4>
+          <ul>
+            <li><strong>P0 · 攻略可对话修改</strong>：支持"初稿→对话细化→共商确认"，取消一天3次限制</li>
+            <li><strong>P0 · 信息准确性审核</strong>：关键 POI（时间/地点/距离）需交叉验证，错误直接摧毁用户信任</li>
+            <li><strong>P1 · 时间预估模型重建</strong>：加入排队时间、现场决策犹豫时间、景点实际体量评估</li>
+            <li><strong>P1 · 攻略前追问优化</strong>：增至3-4个问题再出初稿，问得更细（如同行人年龄、兴趣偏好）</li>
+            <li><strong>P2 · 拓展推荐维度</strong>：购物打卡、拍照点、IP 联名、沿途街景</li>
+            <li><strong>P2 · 地图增加信息层</strong>：沿途店铺、地铁线路、环境品质（避开工地/施工段）</li>
+            <li><strong>P3 · 新增"漫步模式"</strong>：不定目的地，基于用户位置实时推荐附近有趣内容</li>
+          </ul>
+        </div>
+        <div class="report-section">
+          <h4>📎 关键用户原声</h4>
+          <ul>
+            <li>"攻略做完后貌似不能再对话修改了，这是一个比较欠缺的地方" — Lex</li>
+            <li>"点点更偏向游客。著名打卡点对我来说没有很感兴趣" — Lex</li>
+            <li>"点点最好的就是帮我快速检索小红书上很多帖子，减少我浏览时间" — Lex</li>
+            <li>"点点每一次推荐的美食店铺都不一样，又没有改变的原因" — 灯灯</li>
+            <li>"不希望点点对意外之喜给太多提示，更想保留新鲜感" — 灯灯</li>
+            <li>"5-10分钟极限盖章，但我们实际盖了将近25分钟" — 白女士</li>
+            <li>"同行人选项'老人或小孩'太粗了，需求完全不同" — 白女士</li>
+          </ul>
+        </div>
+      </div>
+      <button class="generate-btn" style="background:var(--green); margin-top:10px;" onclick="alert('已复制到剪贴板！')">📋 复制报告</button>
+      <button class="generate-btn" style="background:var(--blue); margin-top:10px;" onclick="alert('已导出 PDF！')">📄 导出 PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+let isRecording = false, recordSeconds = 0, recordInterval;
+function toggleRecord() {
+  const btn = document.getElementById('recordBtn'), status = document.getElementById('recordStatus'), timer = document.getElementById('recordTimer');
+  if (!isRecording) {
+    isRecording = true; btn.classList.add('recording'); btn.textContent = '⏹';
+    status.textContent = '正在录音...'; timer.style.display = 'block'; recordSeconds = 0;
+    recordInterval = setInterval(() => { recordSeconds++; timer.textContent = String(Math.floor(recordSeconds/60)).padStart(2,'0') + ':' + String(recordSeconds%60).padStart(2,'0'); }, 1000);
+  } else {
+    isRecording = false; clearInterval(recordInterval); btn.classList.remove('recording'); btn.textContent = '🎙️';
+    status.textContent = '正在转写...'; timer.style.display = 'none';
+    setTimeout(() => { status.textContent = '✅ 转写完成，已添加到时间线'; }, 2000);
+  }
+}
+
+let selectedTag = '';
+function toggleTag(btn, tag) {
+  document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('selected'));
+  if (selectedTag === tag) { selectedTag = ''; } else { selectedTag = tag; btn.classList.add('selected'); }
+}
+
+function submitNote() {
+  const input = document.getElementById('noteInput');
+  if (!input.value.trim()) return;
+  input.value = ''; selectedTag = '';
+  document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('selected'));
+  const btn = event.currentTarget; btn.textContent = '✅ 已记录'; btn.style.background = 'var(--green)';
+  setTimeout(() => { btn.textContent = '记录 ✓'; btn.style.background = 'var(--primary)'; }, 1500);
+}
+
+function useQuestion(el) {
+  el.style.borderColor = 'var(--green)'; el.style.background = 'var(--green-bg)';
+  el.querySelector('.q-icon').textContent = '✅';
+  setTimeout(() => { el.style.borderColor = '#DDD6FE'; el.style.background = 'var(--purple-bg)'; el.querySelector('.q-icon').textContent = 'Q'; }, 2000);
+}
+
+function switchTimeline(btn, userId) {
+  document.querySelectorAll('.user-tab').forEach(t => t.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.tl-data').forEach(d => d.style.display = 'none');
+  document.getElementById('tl-' + userId).style.display = 'block';
+}
+
+function generateJourney() {
+  const btn = document.getElementById('journeyGenBtn');
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> 正在分析田野记录...';
+  btn.style.opacity = '0.7'; btn.disabled = true;
+  setTimeout(() => { btn.innerHTML = '✅ 旅程图已生成'; btn.style.background = 'var(--green)'; document.getElementById('journeyResult').style.display = 'block'; document.getElementById('journeyResult').scrollIntoView({behavior:'smooth'}); }, 2500);
+}
+
+function switchJourneyUser(el, userId) {
+  document.querySelectorAll('.journey-user-tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
+  document.querySelectorAll('.journey-data').forEach(d => d.style.display = 'none');
+  document.getElementById('journey-' + userId).style.display = 'block';
+}
+
+function generateReport() {
+  const btn = event.currentTarget;
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> AI 正在生成报告...';
+  btn.style.opacity = '0.7'; btn.disabled = true;
+  setTimeout(() => { btn.innerHTML = '✅ 报告已生成'; btn.style.background = 'var(--green)'; document.getElementById('reportContent').style.display = 'block'; document.getElementById('reportContent').scrollIntoView({behavior:'smooth'}); }, 3000);
+}
+
+// PWA Service Worker
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+
+const thinkingTexts = ['正在交叉对比 3 位受访者行为模式...', '发现共性：行程中都依赖其他App补充...', '提取Lex的P人行为特征...', '发现新模式：攻略不可修改是核心缺陷...', '分析完成 ✓'];
+let tIdx = 0;
+setInterval(() => { const el = document.getElementById('thinkingText'); if(el) { tIdx = (tIdx+1)%thinkingTexts.length; el.textContent = thinkingTexts[tIdx]; } }, 3000);
+</script>
+</body>
+</html>
